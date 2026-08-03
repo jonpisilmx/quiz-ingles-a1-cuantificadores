@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Adverbs of Frequency - Beach Life (A1)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 p-4 md:p-8 flex items-center justify-center">
+
+    <div id="app" class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden transition-all duration-300">
+        
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="p-6 md:p-10 text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-sky-100 text-sky-600 rounded-full mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+            </div>
+            <span class="inline-block px-3 py-1 bg-sky-50 text-sky-700 text-xs font-semibold rounded-full uppercase tracking-wider mb-2">Inglés Nivel A1</span>
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Quiz: Adverbios de Frecuencia</h1>
+            <p class="text-slate-600 mb-6 text-sm md:text-base">Evalúa tu dominio sobre <strong>always, usually, often, sometimes y never</strong> con rutinas de la vida en la playa.</p>
+            
+            <div class="bg-sky-50 border-l-4 border-sky-500 p-4 text-left rounded-r-lg mb-6">
+                <p class="text-xs md:text-sm text-sky-900 font-medium">
+                    📌 <strong>Instrucciones:</strong> Ingresa tu nombre completo y responde las 20 preguntas. Al finalizar obtendrás tu puntaje, retroalimentación gramatical de tus errores y la opción de enviar tu informe directamente por WhatsApp al profesor.
+                </p>
+            </div>
+
+            <div class="text-left mb-6">
+                <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-2">Nombre Completo del Alumno:</label>
+                <input type="text" id="student-name" placeholder="Ej. Mateo Villalobos" class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition text-slate-800">
+                <p id="name-error" class="hidden text-red-500 text-xs mt-1 font-medium">⚠️ Por favor, escribe tu nombre completo antes de comenzar.</p>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-semibold py-3.5 px-6 rounded-lg shadow-md hover:shadow-lg transition duration-200">
+                Comenzar Examen
+            </button>
+        </div>
+
+        <!-- Pantalla de Preguntas -->
+        <div id="quiz-screen" class="hidden p-6 md:p-10">
+            <!-- Barra de Progreso -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center text-xs font-semibold text-slate-500 mb-2">
+                    <span id="progress-text">Pregunta 1 de 20</span>
+                    <span id="progress-percent">5%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                    <div id="progress-bar" class="bg-sky-600 h-2.5 rounded-full transition-all duration-300" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- Contenedor de la Pregunta -->
+            <div id="question-container" class="mb-8">
+                <h2 id="question-text" class="text-lg md:text-xl font-bold text-slate-900 leading-snug"></h2>
+            </div>
+
+            <!-- Opciones -->
+            <div id="options-container" class="space-y-3 mb-6"></div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="results-screen" class="hidden p-6 md:p-10">
+            <div class="text-center mb-8">
+                <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-full uppercase tracking-wider mb-2">Evaluación Finalizada</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Resultados del Examen</h2>
+                <p id="result-student-name" class="text-slate-600 text-sm mt-1"></p>
+                
+                <!-- Círculo de Puntuación -->
+                <div class="my-6 inline-flex flex-col items-center justify-center w-32 h-32 md:w-36 md:h-36 rounded-full border-4 border-sky-600 bg-sky-50 shadow-inner">
+                    <span id="score-text" class="text-3xl md:text-4xl font-extrabold text-sky-600">0/20</span>
+                    <span id="percentage-text" class="text-xs font-semibold text-sky-600 mt-1">0%</span>
+                </div>
+            </div>
+
+            <!-- Retroalimentación / Revisión de Respuestas -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Revisión Detallada y Reglas Gramaticales
+                </h3>
+                <div id="feedback-container" class="space-y-4"></div>
+            </div>
+
+            <!-- Botón WhatsApp -->
+            <button onclick="sendWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition duration-200 flex items-center justify-center gap-3">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.588-5.946 0-6.556 5.332-11.888 11.888-11.888 3.176 0 6.161 1.237 8.404 3.48s3.481 5.229 3.481 8.406c0 6.555-5.332 11.89-11.888 11.89-2.015 0-3.991-.511-5.741-1.482l-6.243 1.637zm6.736-4.105l.306.18c1.55.918 3.332 1.403 5.161 1.403 5.459 0 9.897-4.438 9.897-9.896 0-2.644-1.029-5.131-2.898-7.001-1.868-1.868-4.354-2.897-6.999-2.897-5.462 0-9.898 4.435-9.898 9.896 0 1.863.522 3.674 1.51 5.22l.232.363-1.006 3.675 3.784-.992z"/>
+                </svg>
+                <span>Enviar Resultados al Profesor vía WhatsApp</span>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "I _____ put on sunscreen before going to the beach. (100% of the time to avoid sunburn)",
+                options: ["always", "never", "sometimes"],
+                correct: 0,
+                type: "Adverb Position (ALWAYS)",
+                theory: "Los adverbios de frecuencia se colocan entre el sujeto y el verbo principal ('I always put on'). 'Always' indica 100% de consistencia."
+            },
+            {
+                q: "He is terrified of the ocean, so he _____ swims in deep water. (0% of the time)",
+                options: ["never", "usually", "often"],
+                correct: 0,
+                type: "Adverb Meaning (NEVER)",
+                theory: "'Never' expresa 0% de frecuencia. Al ser una palabra negativa, no requiere auxiliares en negativo."
+            },
+            {
+                q: "They _____ go surfing in the morning when the waves are good. (about 80% of the time)",
+                options: ["usually", "never", "sometimes"],
+                correct: 0,
+                type: "Adverb Meaning (USUALLY)",
+                theory: "'Usually' indica una costumbre o hábito habitual (80%), ubicándose antes del verbo 'go'."
+            },
+            {
+                q: "We _____ eat fresh fish at the local beach restaurant on weekends. (about 60% of the time)",
+                options: ["often", "never", "always"],
+                correct: 0,
+                type: "Adverb Meaning (OFTEN)",
+                theory: "'Often' expresa una frecuencia alta o recurrente (60%), siempre colocado antes del verbo 'eat'."
+            },
+            {
+                q: "She _____ buys coconut water from the street vendor. (about 30% of the time)",
+                options: ["sometimes", "always", "never"],
+                correct: 0,
+                type: "Adverb Meaning (SOMETIMES)",
+                theory: "'Sometimes' denota una frecuencia ocasional (30%). Se coloca antes del verbo 'buys'."
+            },
+            {
+                q: "Select the correct sentence structure for a daily beach routine:",
+                options: ["I always drink water on hot days.", "I drink always water on hot days.", "Always I drink water on hot days."],
+                correct: 0,
+                type: "Word Order (Normal Verbs)",
+                theory: "La regla de oro para verbos ordinarios es: Sujeto + Adverbio de Frecuencia + Verbo Principal ('I always drink')."
+            },
+            {
+                q: "The weather in this coastal town _____ warm and sunny in May.",
+                options: ["is usually", "usually is", "is never"],
+                correct: 0,
+                type: "Word Order (Verb To Be)",
+                theory: "Excepción importante: Con el verbo 'To Be' (am/is/are), el adverbio va DESPUÉS del verbo ('is usually')."
+            },
+            {
+                q: "I _____ forget my sunglasses when I go to the beach. (0% of the time)",
+                options: ["never", "always", "often"],
+                correct: 0,
+                type: "Adverb Meaning (NEVER)",
+                theory: "'Never' indica que la acción jamás ocurre, manteniéndose directo antes del verbo 'forget'."
+            },
+            {
+                q: "The lifeguards are _____ alert during peak hours at the beach.",
+                options: ["always", "sometimes", "never"],
+                correct: 0,
+                type: "Word Order (Verb To Be)",
+                theory: "Con 'are' (verbo To Be), el adverbio de frecuencia alta 'always' se coloca inmediatamente después ('are always')."
+            },
+            {
+                q: "My family _____ walks along the shore to watch the sunset.",
+                options: ["often", "never", "always to"],
+                correct: 0,
+                type: "Adverb Position (OFTEN)",
+                theory: "El adverbio 'often' va entre el sujeto ('My family') y el verbo ('walks'). Nunca se usa 'to' después de un adverbio."
+            },
+            {
+                q: "Select the grammatically correct option with the verb To Be:",
+                options: ["The ocean water is sometimes cold.", "The ocean water sometimes is cold.", "Is sometimes the ocean water cold."],
+                correct: 0,
+                type: "Word Order (Verb To Be)",
+                theory: "El adverbio 'sometimes' debe ir colocado exactamente después de la forma 'is' del verbo To Be."
+            },
+            {
+                q: "Carlos _____ wears sandals when walking on hot sand.",
+                options: ["always", "never", "sometimes not"],
+                correct: 0,
+                type: "Adverb Position (ALWAYS)",
+                theory: "Sujeto + Adverbio + Verbo: 'Carlos always wears sandals'."
+            },
+            {
+                q: "I _____ see sea turtles on this beach, but not every day.",
+                options: ["sometimes", "never", "always"],
+                correct: 0,
+                type: "Adverb Meaning (SOMETIMES)",
+                theory: "La frase 'not every day' aclara que no es 'always', haciendo de 'sometimes' la opción semánticamente correcta."
+            },
+            {
+                q: "Local fishermen _____ start work before sunrise. (80% of the time)",
+                options: ["usually", "never", "sometimes"],
+                correct: 0,
+                type: "Adverb Meaning (USUALLY)",
+                theory: "'Usually' describe una rutina regular en tiempo presente simple para describir hábitos de trabajo."
+            },
+            {
+                q: "Select the sentence with the CORRECT word order:",
+                options: ["We usually read books under the umbrella.", "We read usually books under the umbrella.", "Usually we books read under the umbrella."],
+                correct: 0,
+                type: "Word Order (Normal Verbs)",
+                theory: "El adverbio de frecuencia 'usually' debe preceder al verbo 'read', no al objeto 'books'."
+            },
+            {
+                q: "Tourists _____ leave trash on the beach because there are rules and bins everywhere.",
+                options: ["never", "always", "often"],
+                correct: 0,
+                type: "Adverb Meaning (NEVER)",
+                theory: "Dada la presencia de reglas y basureros, el comportamiento esperado de 0% frecuencia se expresa con 'never'."
+            },
+            {
+                q: "The beach volleyball players _____ drink a lot of water after a match.",
+                options: ["always", "never", "sometimes"],
+                correct: 0,
+                type: "Adverb Position (ALWAYS)",
+                theory: "El adverbio de frecuencia máxima 'always' se ubica directamente antes del verbo 'drink'."
+            },
+            {
+                q: "It _____ rains here during the dry season. (very rare, about 5-10%)",
+                options: ["sometimes", "always", "usually"],
+                correct: 0,
+                type: "Adverb Meaning (SOMETIMES)",
+                theory: "Entre las opciones disponibles para nivel A1, 'sometimes' representa la frecuencia más baja disponible para eventos ocasionales."
+            },
+            {
+                q: "Beach chairs _____ expensive to rent near the pier.",
+                options: ["are often", "often are", "is often"],
+                correct: 0,
+                type: "Word Order (Verb To Be)",
+                theory: "'Beach chairs' es plural, por lo que exige 'are' + el adverbio 'often' a continuación ('are often')."
+            },
+            {
+                q: "I _____ take a nap in a hammock during hot afternoons.",
+                options: ["usually", "am usually", "usually am"],
+                correct: 0,
+                type: "Word Order (Normal Verbs)",
+                theory: "Con el verbo ordinario de acción 'take', NO agregamos el verbo 'am'. La forma correcta es 'I usually take'."
+            }
+        ];
+
+        let preparedQuestions = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+        let studentName = "";
+
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name');
+            const nameError = document.getElementById('name-error');
+            
+            studentName = nameInput.value.trim();
+            if (!studentName) {
+                nameError.classList.remove('hidden');
+                nameInput.classList.add('border-red-500');
+                return;
+            }
+            
+            nameError.classList.add('hidden');
+            nameInput.classList.remove('border-red-500');
+            
+            // Barajar las opciones de cada pregunta de forma aleatoria (Algoritmo Fisher-Yates)
+            preparedQuestions = questions.map(q => {
+                let optionsWithMeta = q.options.map((opt, idx) => ({
+                    text: opt,
+                    isCorrect: idx === q.correct
+                }));
+
+                for (let i = optionsWithMeta.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [optionsWithMeta[i], optionsWithMeta[j]] = [optionsWithMeta[j], optionsWithMeta[i]];
+                }
+
+                const newCorrectIndex = optionsWithMeta.findIndex(opt => opt.isCorrect);
+
+                return {
+                    ...q,
+                    options: optionsWithMeta.map(opt => opt.text),
+                    correct: newCorrectIndex
+                };
+            });
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = preparedQuestions[currentQuestion];
+            const total = preparedQuestions.length;
+            const progressPct = Math.round(((currentQuestion + 1) / total) * 100);
+
+            document.getElementById('progress-text').innerText = `Pregunta ${currentQuestion + 1} de ${total}`;
+            document.getElementById('progress-percent').innerText = `${progressPct}%`;
+            document.getElementById('progress-bar').style.width = `${progressPct}%`;
+            document.getElementById('question-text').innerText = q.q;
+
+            const optionsDiv = document.getElementById('options-container');
+            optionsDiv.innerHTML = '';
+
+            q.options.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition font-medium text-slate-700 flex items-center justify-between group";
+                btn.innerHTML = `
+                    <span>${optionText}</span>
+                    <span class="w-6 h-6 rounded-full border border-slate-300 group-hover:border-sky-500 flex items-center justify-center text-xs text-transparent group-hover:text-sky-600 font-bold">✓</span>
+                `;
+                btn.onclick = () => selectOption(index);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function selectOption(index) {
+            userAnswers.push(index);
+            if (index === preparedQuestions[currentQuestion].correct) {
+                score++;
+            }
+
+            currentQuestion++;
+            if (currentQuestion < preparedQuestions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            document.getElementById('result-student-name').innerText = `Alumno: ${studentName}`;
+            document.getElementById('score-text').innerText = `${score}/${preparedQuestions.length}`;
+            
+            const percentage = Math.round((score / preparedQuestions.length) * 100);
+            document.getElementById('percentage-text').innerText = `${percentage}% de Aciertos`;
+
+            const feedbackDiv = document.getElementById('feedback-container');
+            feedbackDiv.innerHTML = '';
+
+            preparedQuestions.forEach((q, i) => {
+                const userChoice = userAnswers[i];
+                const isCorrect = userChoice === q.correct;
+                
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}`;
+
+                const formattedSentence = q.q.replace('_____', `<span class="underline font-bold">${q.options[q.correct]}</span>`);
+
+                item.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded ${isCorrect ? 'bg-emerald-200 text-emerald-800' : 'bg-rose-200 text-rose-800'}">
+                            ${isCorrect ? 'Correcta' : 'Incorrecta'}
+                        </span>
+                        <span class="text-xs text-slate-500 font-medium">${q.type}</span>
+                    </div>
+                    <p class="font-semibold text-slate-800 text-sm md:text-base mb-1">${i + 1}. ${formattedSentence}</p>
+                    <p class="text-xs md:text-sm mb-2">
+                        Tu respuesta: <span class="${isCorrect ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold line-through'}">${q.options[userChoice]}</span>
+                        ${!isCorrect ? `<span class="ml-2 text-emerald-700 font-bold">↳ Respuesta Correcta: ${q.options[q.correct]}</span>` : ''}
+                    </p>
+                    <div class="mt-2 text-xs bg-white p-3 rounded-lg border border-slate-200 text-slate-600">
+                        <strong class="text-slate-800">💡 Explicación Gramatical:</strong> ${q.theory}
+                    </div>
+                `;
+
+                feedbackDiv.appendChild(item);
+            });
+        }
+
+        function sendWhatsApp() {
+            const phone = "+529581098287";
+            const percentage = Math.round((score / preparedQuestions.length) * 100);
+            
+            let message = `*RESULTADOS DE EVALUACIÓN DE INGLÉS (A1)*\n`;
+            message += `------------------------------------\n`;
+            message += `👤 *Alumno:* ${studentName}\n`;
+            message += `📚 *Tema:* Adverbios de Frecuencia (always, usually, often, sometimes, never - Beach Life Edition)\n`;
+            message += `🎯 *Calificación:* ${score}/${preparedQuestions.length} (${percentage}%)\n\n`;
+            message += `*Detalle de respuestas:*\n`;
+
+            preparedQuestions.forEach((q, i) => {
+                const icon = userAnswers[i] === q.correct ? '✅' : '❌';
+                message += `${i + 1}. ${icon} (${q.type})\n`;
+            });
+
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/${phone}?text=${encodedMessage}`, '_blank');
+        }
+    </script>
+</body>
+</html>
